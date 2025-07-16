@@ -20,6 +20,7 @@ namespace Sudoku.Objects
         private Texture2D Texture => texture;
 
         public static void Draw(Space space,SpriteBatch sprite, Texture2D texture, SpriteFont font) {
+
         }
     }
 
