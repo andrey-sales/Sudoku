@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Sudoku</title>
+    <base href="./" />
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <meta name="theme-color" content="#2563eb" />
+    <link href="css/app.css" rel="stylesheet" />
+</head>
+
+<body>
+
+    <div id="app">
+        <div id="loading">
+            <div class="loading-title">Sudoku</div>
+            <div class="loading-text">carregando...</div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        Ocorreu um erro inesperado.
+        <a href="" class="reload">Recarregar</a>
+        <a class="dismiss">x</a>
+    </div>
+
+    <script src="_framework/blazor.webassembly.js"></script>
+
+    <script src="_content/nkast.Wasm.JSInterop/js/JSObject.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Dom/js/Window.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Dom/js/Document.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Dom/js/Navigator.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Dom/js/Gamepad.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Dom/js/Media.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.XHR/js/XHR.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Canvas/js/Canvas.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Canvas/js/CanvasGLContext.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Audio/js/Audio.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.XR/js/XR.10.0.3.js"></script>
+
+    <script>
+        function tickJS()
+        {
+            var canvas = document.getElementById('theCanvas');
+            var holder = document.getElementById('canvasHolder');
+            var density = window.devicePixelRatio || 1;
+            var width = Math.round(holder.clientWidth * density);
+            var height = Math.round(holder.clientHeight * density);
+            if (canvas.width !== width || canvas.height !== height)
+            {
+                canvas.width = width;
+                canvas.height = height;
+            }
+
+            window.theInstance.invokeMethod('TickDotNet', width, height);
+            window.requestAnimationFrame(tickJS);
+        }
+
+        window.initRenderJS = (instance) =>
+        {
+            window.theInstance = instance;
+
+            var canvas = document.getElementById('theCanvas');
+            var holder = document.getElementById('canvasHolder');
+            canvas.width = holder.clientWidth;
+            canvas.height = holder.clientHeight;
+            canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+            function sendPointer(method, event)
+            {
+                var rect = canvas.getBoundingClientRect();
+                var x = (event.clientX - rect.left) * canvas.width / rect.width;
+                var y = (event.clientY - rect.top) * canvas.height / rect.height;
+                instance.invokeMethod(method, x, y);
+            }
+
+            canvas.addEventListener("pointermove", event => sendPointer('PointerMovedDotNet', event));
+            canvas.addEventListener("pointerdown", event =>
+            {
+                if (event.button === 0)
+                    sendPointer('PointerPressedDotNet', event);
+            });
+
+            window.requestAnimationFrame(tickJS);
+        };
+
+        window.addEventListener("keydown", function (event)
+        {
+            if ([8, 32, 37, 38, 39, 40].indexOf(event.keyCode) > -1)
+                event.preventDefault();
+        });
+        window.addEventListener("wheel", function (event)
+        {
+            event.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+
+</html>
