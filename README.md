@@ -4,12 +4,6 @@ No meu terceiro semestre de jogos, tivemos programação para desenvolvimento de
 
 O jogo é escrito em C# com [KNI](https://github.com/kniEngine/kni), compatível com a API do MonoGame/XNA e com suporte a **web (WebAssembly + WebGL)** e **desktop**.
 
-## Jogar na web
-
-**https://andrey-sales.github.io/Sudoku/**
-
-A publicação é feita pelo GitHub Actions (`.github/workflows/pages.yml`) a cada mudança que entra no `master`: roda os testes, gera a versão web e envia para o GitHub Pages.
-
 ## Recursos
 
 - Quatro dificuldades: Fácil, Médio, Difícil e Especialista
